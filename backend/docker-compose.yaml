@@ -1,0 +1,87 @@
+#Author: Devansh Khare
+
+services:
+  rag_middleware:
+    image: rag/middleware
+    container_name: "rag-middleware"
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    ports:
+      - 8000:8000
+    volumes:
+      - ./:/app
+    env_file:
+      - .env
+  rag_chrome:
+    image: selenium/standalone-chrome:125.0
+    container_name: "rag-chrome"
+    ports:
+      - 4444:4444
+      - 7900:7900
+    environment:
+      - SE_NODE_MAX_SESSIONS=5
+  rag_neo4j:
+    image: neo4j:5.19.0
+    container_name: "neo4j"
+    ports:
+      - 7474:7474
+      - 7687:7687
+    environment:
+      - NEO4J_AUTH=neo4j/${NEO4J_PASSWORD}
+      - NEO4J_apoc_export_file_enabled=true
+      - NEO4J_apoc_import_file_enabled=true
+      - NEO4J_apoc_import_file_use__neo4j__config=true
+      - NEO4J_PLUGINS=["apoc", "graph-data-science"]
+  # rag_frontend:
+  #   image: rag/frontend
+  #   container_name: "rag-frontend"
+  #   build:
+  #     context: ../rag-analyze-fe/
+  #     dockerfile: Dockerfile
+  #   restart: always
+  #   environment:
+  #     - NODE_ENV=development
+  #     - CHOKIDAR_USEPOLLING=true
+  #     - WATCHPACK_POLLING=true
+  #   volumes:
+  #     - ../rag-analyze-fe/:/app
+  #     - /app/node_modules
+  #     - /app/.next
+  #   ports:
+  #     - 3000:3000
+  # rag_monogdb:
+  #   image: mongo
+  #   container_name: "rag-mongodb"
+  #   ports:
+  #     - 27017:27017
+  #   restart: always
+  #   environment:
+  #     MONGO_INITDB_ROOT_USERNAME: root
+  #     MONGO_INITDB_ROOT_PASSWORD: root
+
+  # rag_mongo-express:
+  #   image: mongo-express
+  #   container_name: "rag-mongo-express"
+  #   restart: always
+  #   ports:
+  #     - 8081:8081
+  #   environment:
+  #     ME_CONFIG_MONGODB_ADMINUSERNAME: root
+  #     ME_CONFIG_MONGODB_ADMINPASSWORD: example
+  #     ME_CONFIG_MONGODB_URL: mongodb://root:root@rag-mongodb:27017/
+  #     ME_CONFIG_BASICAUTH: false
+  # rag_scheduler:
+  #   image: rag/scheduler
+  #   build:
+  #     context: ../rag-analyze-scheduler/
+  #     dockerfile: ./Dockerfile
+  #   volumes:
+  #     - ../rag-analyze-scheduler/:/app
+  #   deploy:
+  #     replicas: 3
+  # rag_redis:
+  #   image: redis
+  #   container_name: "rag-redis"
+  #   ports:
+  #     - 6379:6379
